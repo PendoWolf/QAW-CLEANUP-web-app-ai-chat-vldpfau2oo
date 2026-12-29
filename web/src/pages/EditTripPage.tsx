@@ -20,7 +20,19 @@ export function EditTripPage() {
   const saveTrip = async (changes: NewTrip) => {
     try {
       setError(null);
-      await tripsApi.update(tripId, changes);
+      const updated = await tripsApi.update(tripId, changes);
+      // Pendo Track Event: the API saved the trip changes.
+      window.pendo?.track("Trip updated", {
+        trip_id: updated.id,
+        destination: updated.destination,
+        start_date: updated.startDate,
+        end_date: updated.endDate,
+        travelers: updated.travelers,
+        destination_changed: trip !== null && trip.destination !== updated.destination,
+        dates_changed:
+          trip !== null && (trip.startDate !== updated.startDate || trip.endDate !== updated.endDate),
+        travelers_changed: trip !== null && trip.travelers !== updated.travelers,
+      });
       navigate("/trips");
     } catch (e) {
       setError((e as Error).message);
