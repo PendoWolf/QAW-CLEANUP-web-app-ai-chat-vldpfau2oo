@@ -19,7 +19,15 @@ export function AccountPage() {
     setSaving(true);
     setMessage(null);
     try {
-      updateUser(await usersApi.update(user.id, { name: name.trim(), email: email.trim() }));
+      const updated = await usersApi.update(user.id, { name: name.trim(), email: email.trim() });
+      updateUser(updated);
+      // Pendo Track Event: the API saved the new name and email and the session was refreshed.
+      window.pendo?.track("Profile saved", {
+        name_changed: updated.name !== user.name,
+        email_changed: updated.email !== user.email,
+        user_role: updated.role,
+        account_plan: account.plan,
+      });
       setMessage("Profile saved.");
     } catch (e) {
       setMessage((e as Error).message);

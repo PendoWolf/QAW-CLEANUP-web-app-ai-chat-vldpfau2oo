@@ -19,6 +19,14 @@ export function TripsPage() {
     try {
       setError(null);
       await tripsApi.remove(trip.id);
+      // Pendo Track Event: the API deleted the trip.
+      window.pendo?.track("Trip removed", {
+        trip_id: trip.id,
+        destination: trip.destination,
+        start_date: trip.startDate,
+        end_date: trip.endDate,
+        travelers: trip.travelers,
+      });
       setTrips((current) => current.filter((t) => t.id !== trip.id));
     } catch (e) {
       setError((e as Error).message);
